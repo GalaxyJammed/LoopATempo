@@ -9,7 +9,7 @@
 ![Min SDK](https://img.shields.io/badge/Min%20SDK-29-blue)
 ![License](https://img.shields.io/badge/License-MIT-lightgrey?logo=mit)
 ![GitHub release](https://img.shields.io/github/v/release/galaxyjammed/LoopATempo?logo=github&label=GitHub%20release)
-![Project Status](https://img.shields.io/badge/Project%20Status-WIP-orange)
+![Project Status](https://img.shields.io/badge/Project%20Status-Finished-orange)
 
 ⭐ **If LoopATempo helps you, please star this repository. It helps other people find the project.**
 
