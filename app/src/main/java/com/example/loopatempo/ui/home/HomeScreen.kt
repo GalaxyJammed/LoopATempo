@@ -55,6 +55,11 @@ import kotlinx.coroutines.launch
 import androidx.compose.material3.LinearProgressIndicator
 import com.example.loopatempo.data.RestDays
 import com.example.loopatempo.data.RestSnapshot
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.outlined.LocalFireDepartment
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.ui.text.font.FontWeight
+
 
 @Composable
 fun HomeScreen(
@@ -146,6 +151,10 @@ private fun RestDaysCard(snapshot: RestSnapshot, habitCount: Int) {
                     )
                     Spacer(Modifier.width(4.dp))
                 }
+                repeat(snapshot.warning) {
+                    WarningFlame(flame)
+                    Spacer(Modifier.width(4.dp))
+                }
             }
             LinearProgressIndicator(
                 progress = { snapshot.progress.toFloat() / snapshot.target },
@@ -161,7 +170,35 @@ private fun RestDaysCard(snapshot: RestSnapshot, habitCount: Int) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+            if (snapshot.warning > 0) {
+                Text(
+                    text = "Finish today's tasks to keep your rest day",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
         }
+    }
+}
+
+@Composable
+private fun WarningFlame(color: Color) {
+    Box(
+        modifier = Modifier.size(22.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.LocalFireDepartment,
+            contentDescription = "Rest day at risk",
+            tint = color,
+            modifier = Modifier.size(22.dp)
+        )
+        Text(
+            text = "!",
+            color = color,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 

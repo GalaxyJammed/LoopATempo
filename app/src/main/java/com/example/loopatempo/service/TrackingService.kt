@@ -19,6 +19,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.example.loopatempo.reminder.ReminderCheck
 
 class TrackingService : Service() {
 
@@ -42,6 +43,7 @@ class TrackingService : Service() {
                         break
                     }
                     AppStreakSync(this@TrackingService, app.database).run()
+                    ReminderCheck.run(this@TrackingService, app.database)
                     app.repository.savePref(TrackingStatus.HEARTBEAT_KEY, System.currentTimeMillis().toString())
                     delay(CHECK_INTERVAL_MS)
                 }

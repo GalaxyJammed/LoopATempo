@@ -11,14 +11,13 @@ object BackgroundTracking {
     private const val WORK_NAME = "streak_periodic_check"
 
     fun apply(context: Context, keepAlive: Boolean) {
-        val workManager = WorkManager.getInstance(context)
+        val request = PeriodicWorkRequestBuilder<TrackingWorker>(15, TimeUnit.MINUTES).build()
+        WorkManager.getInstance(context)
+            .enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
         if (keepAlive) {
-            workManager.cancelUniqueWork(WORK_NAME)
             TrackingService.start(context)
         } else {
             context.stopService(Intent(context, TrackingService::class.java))
-            val request = PeriodicWorkRequestBuilder<TrackingWorker>(15, TimeUnit.MINUTES).build()
-            workManager.enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, request)
         }
     }
 }

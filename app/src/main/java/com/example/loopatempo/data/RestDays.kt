@@ -7,7 +7,8 @@ data class RestSnapshot(
     val displayed: Int,
     val runs: Map<Long, Int>,
     val progress: Int,
-    val target: Int
+    val target: Int,
+    val warning: Int = 0
 )
 
 object RestDays {
@@ -32,23 +33,20 @@ object RestDays {
         var progress = 0
         var day = createdDay.values.minOrNull() ?: today
 
-        while (day <= today) {
+        while (day < today) {
             val active = habits.filter { createdDay.getValue(it.id) <= day }
             val checked = checkedByDay[day].orEmpty()
-            val eligible = active.size >= MIN_HABITS &&
-                    active.count { it.id in checked } >= requiredChecks(active.size)
+            val eligible = isEligible(active, checked)
             val streakAtRisk = active.any { it.id !in checked && runs.getValue(it.id) > 0 }
             val covered = streakAtRisk && held > 0
             if (covered) held--
 
-            if (day < today) {
-                for (h in habits) {
-                    val id = h.id
-                    runs[id] = when {
-                        id in checked -> runs.getValue(id) + 1
-                        covered -> runs.getValue(id)
-                        else -> 0
-                    }
+            for (h in habits) {
+                val id = h.id
+                runs[id] = when {
+                    id in checked -> runs.getValue(id) + 1
+                    covered -> runs.getValue(id)
+                    else -> 0
                 }
             }
 
@@ -62,11 +60,31 @@ object RestDays {
             day++
         }
 
+        val active = habits.filter { createdDay.getValue(it.id) <= today }
+        val checked = checkedByDay[today].orEmpty()
+        val eligible = isEligible(active, checked)
+        val pending = active.any { it.id !in checked && runs.getValue(it.id) > 0 } && held > 0
+
+        var todayProgress = progress
+        var earned = 0
+        if (eligible && !pending) {
+            todayProgress++
+            if (todayProgress >= DAYS_PER_REST) {
+                todayProgress = 0
+                earned = 1
+            }
+        }
+
+        val blue = (if (pending) held - 1 else held) + earned
         return RestSnapshot(
-            displayed = held,
+            displayed = blue.coerceIn(0, MAX_HELD),
             runs = runs,
-            progress = progress,
-            target = DAYS_PER_REST
+            progress = todayProgress,
+            target = DAYS_PER_REST,
+            warning = if (pending) 1 else 0
         )
     }
+
+    private fun isEligible(active: List<HabitEntity>, checked: Set<Long>): Boolean =
+        active.size >= MIN_HABITS && active.count { it.id in checked } >= requiredChecks(active.size)
 }
